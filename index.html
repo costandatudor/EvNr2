@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Catch The Balls - Smooth</title>
+
+<style>
+body{
+    margin:0;
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+    text-align:center;
+    font-family:Arial;
+    color:white;
+}
+
+h1{
+    margin-top:10px;
+    letter-spacing:2px;
+}
+
+canvas{
+    background:#111;
+    display:block;
+    margin:20px auto;
+    border-radius:15px;
+    box-shadow:0 0 25px cyan;
+    filter: brightness(1.2);
+}
+
+#score{
+    font-size:20px;
+}
+#gameOver{
+    display:none;
+    font-size:28px;
+    color:red;
+}
+</style>
+</head>
+<body>
+
+<h1>🎮 Catch The Balls</h1>
+<div id="score">Scor: 0</div>
+<div id="gameOver">GAME OVER</div>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let score = 0;
+let gameRunning = true;
+
+// CONTROL TASTE CONTINUU
+let keys = {
+    left:false,
+    right:false
+};
+
+document.addEventListener("keydown", e=>{
+    if(e.key==="ArrowLeft") keys.left=true;
+    if(e.key==="ArrowRight") keys.right=true;
+});
+
+document.addEventListener("keyup", e=>{
+    if(e.key==="ArrowLeft") keys.left=false;
+    if(e.key==="ArrowRight") keys.right=false;
+});
+
+// PLAYER
+const player = {
+    x:250,
+    y:360,
+    width:120,
+    height:15,
+    speed:6,
+    draw(){
+        ctx.fillStyle="orange";
+        ctx.fillRect(this.x,this.y,this.width,this.height);
+    },
+    update(){
+        if(keys.left && this.x>0)
+            this.x -= this.speed;
+
+        if(keys.right && this.x<canvas.width-this.width)
+            this.x += this.speed;
+    }
+};
+
+// BALL OBJECT
+function Ball(){
+    this.x = Math.random()*(canvas.width-20);
+    this.y = 0;
+    this.radius = 10;
+    this.speed = 2 + Math.random()*2;
+
+    this.draw = function(){
+        ctx.beginPath();
+        ctx.fillStyle="cyan";
+        ctx.shadowColor="cyan";
+        ctx.shadowBlur=15;
+        ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+        ctx.fill();
+        ctx.shadowBlur=0;
+    }
+
+    this.update = function(){
+        this.y += this.speed;
+    }
+}
+
+let balls=[];
+
+// spawn mingi
+setInterval(()=>{
+    if(gameRunning)
+        balls.push(new Ball());
+},800);
+
+// ANIMAȚIE FLUIDĂ
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    player.update();
+    player.draw();
+
+    balls.forEach((ball,index)=>{
+        ball.update();
+        ball.draw();
+
+        // prindere
+        if(ball.y+ball.radius >= player.y &&
+           ball.x > player.x &&
+           ball.x < player.x+player.width){
+
+            score++;
+            document.getElementById("score").innerText="Scor: "+score;
+            balls.splice(index,1);
+        }
+
+        // pierdere
+        if(ball.y > canvas.height){
+            gameOver();
+        }
+    });
+
+    if(gameRunning)
+        requestAnimationFrame(animate);
+}
+
+function gameOver(){
+    gameRunning=false;
+    document.getElementById("gameOver").style.display="block";
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
